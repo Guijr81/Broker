@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesquisador de CEP</title>
+    <style>
+        body { font-family: sans-serif; padding: 2em; max-width: 600px; margin: auto; }
+        .input-group { margin-bottom: 1em; }
+        input[type="text"] { padding: 8px; width: 200px; }
+        button { padding: 8px 12px; cursor: pointer; }
+        #result { margin-top: 1.5em; border-top: 1px solid #ddd; padding-top: 1em; }
+        #status { font-style: italic; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Pesquisador de CEP</h1>
+    <div class="input-group">
+        <label for="cep-input">Digite o CEP (apenas números):</label><br>
+        <input type="text" id="cep-input" maxlength="8" placeholder="Ex: 01001000">
+        <button id="search-btn">Buscar</button>
+    </div>
+
+    <div id="result">
+        <div id="status">Aguardando a busca...</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cepInput = document.getElementById('cep-input');
+            const searchBtn = document.getElementById('search-btn');
+            const resultDiv = document.getElementById('result');
+            const statusDiv = document.getElementById('status');
+
+            const searchCep = () => {
+                const cep = cepInput.value.replace(/\D/g, ''); // Remove non-digit characters
+                
+                resultDiv.innerHTML = ''; // Limpa resultados anteriores
+                resultDiv.appendChild(statusDiv);
+                statusDiv.style.display = 'block';
+
+                if (cep.length !== 8) {
+                    statusDiv.textContent = 'Por favor, digite um CEP válido com 8 dígitos.';
+                    statusDiv.className = 'error';
+                    return;
+                }
+
+                statusDiv.textContent = 'Buscando...';
+                statusDiv.className = '';
+
+                const apiUrl = `https://brasilapi.com.br/api/cep/v2/${cep}`;
+
+                fetch(apiUrl)
+                    .then(response => {
+                        if (response.status === 404) {
+                            throw new Error('CEP não encontrado.');
+                        }
+                        if (!response.ok) {
+                            throw new Error(`Erro na rede: ${response.statusText}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        statusDiv.style.display = 'none';
+                        if (data) {
+                            resultDiv.innerHTML = `
+                                <p><strong>CEP:</strong> ${data.cep}</p>
+                                <p><strong>Rua:</strong> ${data.street}</p>
+                                <p><strong>Bairro:</strong> ${data.neighborhood}</p>
+                                <p><strong>Cidade:</strong> ${data.city}</p>
+                                <p><strong>Estado:</strong> ${data.state}</p>
+                            `;
+                        }
+                    })
+                    .catch(error => {
+                        statusDiv.textContent = `Falha na busca: ${error.message}`;
+                        statusDiv.className = 'error';
+                        console.error('Erro ao buscar CEP:', error);
+                    });
+            };
+
+            searchBtn.addEventListener('click', searchCep);
+            cepInput.addEventListener('keypress', (event) => {
+                if (event.key === 'Enter') {
+                    searchCep();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

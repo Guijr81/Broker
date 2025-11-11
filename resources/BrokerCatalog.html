@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Corretoras</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 2em;
+        }
+        #loading {
+            font-style: italic;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <h1>Catálogo de Corretoras</h1>
+    <div id="loading">Carregando...</div>
+    <ul id="broker-list"></ul>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const listElement = document.getElementById('broker-list');
+            const loadingElement = document.getElementById('loading');
+            const apiUrl = 'https://brasilapi.com.br/api/corretoras/v1';
+
+            fetch(apiUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Erro na rede: ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    loadingElement.style.display = 'none';
+                    if (data && data.length > 0) {
+                        data.forEach(broker => {
+                            const listItem = document.createElement('li');
+                            // Formato: "${Nome} - ${Cidade} / ${CNPJ}"
+                            listItem.textContent = `${broker.nome} - ${broker.cidade} / ${broker.cnpj}`;
+                            listElement.appendChild(listItem);
+                        });
+                    } else {
+                        listElement.textContent = 'Nenhuma corretora encontrada.';
+                    }
+                })
+                .catch(error => {
+                    loadingElement.style.display = 'none';
+                    const errorElement = document.createElement('p');
+                    errorElement.style.color = 'red';
+                    errorElement.textContent = `Falha ao carregar corretoras: ${error.message}`;
+                    document.body.insertBefore(errorElement, listElement);
+                    console.error('Erro ao buscar corretoras:', error);
+                });
+        });
+    </script>
+</body>
+</html>
