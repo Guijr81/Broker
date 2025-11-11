@@ -1,0 +1,33 @@
+{
+  "ExemploCorretora": [
+    {
+      "cnpj": "00000000000191",
+      "type": "CORRETORA DE VALORES",
+      "nome_social": "XP INVESTIMENTOS CCTVM S.A.",
+      "nome_comercial": "XP INVESTIMENTOS",
+      "status": "CANCELADA",
+      "email": "societario@xpi.com.br",
+      "telefone": "30272237",
+      "pais": "BRASIL",
+      "uf": "RJ",
+      "cidade": "RIO DE JANEIRO",
+      "cep": "22775056",
+      "bairro": "JACAREPAGUA",
+      "logradouro": "AVENIDA EMBARCADOR MACEDO SOARES",
+      "complemento": "N 10735 - LOJA 101 E 102",
+      "data_patrimonio_liquido": "2010-12-31",
+      "valor_patrimonio_liquido": "13342263.84",
+      "codigo_cvm": "2328",
+      "data_inicio_situacao": "2011-01-28",
+      "data_registro": "1992-08-20"
+    }
+  ],
+  "ExemploCEP": {
+    "cep": "01001000",
+    "state": "SP",
+    "city": "São Paulo",
+    "neighborhood": "Sé",
+    "street": "Praça da Sé",
+    "service": "correios"
+  }
+}
